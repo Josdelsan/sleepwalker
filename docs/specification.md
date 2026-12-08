@@ -132,4 +132,4 @@ The supported alternative is to open the lid, connect the charger and close it.
 
 ## 10. Out of scope
 
-App Store publication, public distribution/notarization, remote control, per-app policies, schedules and automatic updates.
+App Store publication, notarization, remote control, per-app policies, schedules and automatic updates.

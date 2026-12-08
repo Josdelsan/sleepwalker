@@ -51,7 +51,7 @@ Observed on charger with only the internal display (`pmset -g log`):
 - Another app using the same selector is not detected (the state is not readable).
 - `--dry-run` simulates its own `SleepDisabled`; it does not detect someone clearing it during the simulation.
 - `UPS Power` is treated as unknown (fail-safe). A desktop without a lid → `lid=unknown` → `error`.
-- `SMAppService` with an ad-hoc signature is unverified. No custom icon. Accessibility (VoiceOver, contrast, reduced
+- `SMAppService` with an ad-hoc signature is unverified. Accessibility (VoiceOver, contrast, reduced
   transparency/motion, keyboard) is not reviewed.
 - `swift test` without `-plugin-path` failed intermittently in incremental builds (macro `TestingMacros` not
   found); with the flag it always passed.

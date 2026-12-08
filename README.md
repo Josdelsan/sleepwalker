@@ -64,23 +64,25 @@ closed one.
 
 ## Installation
 
-Sleepwalker is distributed as source only: there is no App Store or notarized build. You need macOS 26 or later and
-the Command Line Tools with Swift 6 (tested with Swift 6.4.2 on macOS 27.2.1).
+Sleepwalker needs a Mac with Apple Silicon and macOS 26 or later.
+
+1. Download the DMG from the [latest release](https://github.com/Josdelsan/sleepwalker/releases/latest).
+2. Open it and drag Sleepwalker into Applications.
+3. Open Sleepwalker. macOS blocks it the first time, because the app is not notarized by Apple.
+4. Go to **System Settings > Privacy & Security** and click **Open Anyway**.
+
+Sleepwalker appears in the menu bar. To uninstall it, turn off "Open at login", quit and delete the app.
+
+### Build from source
+
+You need the Command Line Tools with Swift 6 (tested with Swift 6.4.2 on macOS 27.2.1).
 
 ```sh
 git clone https://github.com/Josdelsan/sleepwalker.git
 cd sleepwalker
-swift build -c release
-
-APP=~/Applications/Sleepwalker.app
-mkdir -p "$APP/Contents/MacOS"
-cp Packaging/Info.plist "$APP/Contents/"
-cp .build/release/SleepwalkerApp "$APP/Contents/MacOS/Sleepwalker"
-codesign --force --sign - "$APP"
-open "$APP"
+./scripts/package.sh      # creates dist/Sleepwalker.app and the DMG
+open dist/Sleepwalker.app
 ```
-
-Sleepwalker appears in the menu bar. To uninstall it, turn off "Open at login", quit and delete the app.
 
 ## Before you rely on it
 
@@ -99,6 +101,8 @@ Sleepwalker appears in the menu bar. To uninstall it, turn off "Open at login", 
 Details are in the [technical notes](docs/technical-notes.md).
 
 ## Command line
+
+The command line tool is not part of the DMG: build it with `swift build -c release`.
 
 ```sh
 .build/release/sleepwalker status     # lid, power source and decision as one JSON line
@@ -120,6 +124,9 @@ swift test -Xswiftc -plugin-path -Xswiftc /Library/Developer/CommandLineTools/us
   `ObservableObject`s.
 - The app target is named `SleepwalkerApp` so its product does not collide with the `sleepwalker` CLI on a
   case-insensitive file system.
+
+Every push and pull request to `main` is tested and packaged. A push also publishes a release when
+`CFBundleShortVersionString` in `Packaging/Info.plist` has no release yet.
 
 ## Documentation
 

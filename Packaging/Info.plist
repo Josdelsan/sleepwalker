@@ -8,6 +8,8 @@
 	<string>Sleepwalker</string>
 	<key>CFBundleExecutable</key>
 	<string>Sleepwalker</string>
+	<key>CFBundleIconFile</key>
+	<string>AppIcon</string>
 	<key>CFBundleIdentifier</key>
 	<string>local.sleepwalker</string>
 	<key>CFBundleInfoDictionaryVersion</key>
