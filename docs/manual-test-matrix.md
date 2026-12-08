@@ -53,6 +53,8 @@ Check state in Diagnostics and with `pmset -g log | grep -E " Sleep | Wake " | t
 | T5 | No / No | Close the lid on charger | Normal sleep |
 | T6 | On charger / On charger | Restart with the app open | After restart, close the lid without opening the app: does it sleep? |
 | T7 | — | Turn on "Open at login", log out and back in | The app starts with the saved levels |
+| T8 | On charger / On charger | Close the lid on battery, wait for sleep, plug in without opening; wait 3 h | `PreventSystemSleep` held; no `Entering Sleep state` after the plug-in |
+| T9 | On charger / On charger | As T8, but open the lid for a few seconds after plugging in and close it; wait 3 h | Same as T8; `Entering DarkWake state` is acceptable |
 
 ## Risks of persistent `disablesleep`
 

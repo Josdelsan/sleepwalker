@@ -4,7 +4,8 @@
 
 Once installed in `~/Applications`, find it with Cmd-Space ("Sleepwalker"); it appears as a menu bar icon.
 
-- Lid closed: undocumented `kPMSetClamshellSleepState` request; lid open: `PreventUserIdleSystemSleep` assertion.
+- Lid closed: undocumented `kPMSetClamshellSleepState` request plus a `PreventSystemSleep` assertion, both armed while
+  the lid is still open. Lid open: `PreventUserIdleSystemSleep` assertion.
 - Quit, logout and SIGINT/SIGTERM/SIGHUP remove its inhibitions. After a crash the lid request stays active until
   the app is reopened, which reverts it thanks to `~/Library/Application Support/Sleepwalker/lidsleep.owner`.
 - The lid request is re-sent on every system event and every 60 s, because macOS may reset it. On wake, a

@@ -39,8 +39,13 @@ Observed on charger with only the internal display (`pmset -g log`):
   lid-closed level at each moment was not logged, so the cause is unknown.
 - Hypothesis (unverified): macOS resets the `kPMSetClamshellSleepState` request after some event. As mitigation the
   app re-sends the request on every event and every 60 s, and audits on wake for a `Clamshell Sleep` that should have
-  been prevented (the "Lid closes not prevented" counter in Diagnostics and the JSONL log show it). Whether
-  re-sending is sufficient is unverified; if macOS resets the request right when the lid closes, it will not be.
+  been prevented (the "Lid closes not prevented" counter in Diagnostics and the JSONL log show it).
+- Re-sending is not sufficient. On macOS 27.2.1 the charger was plugged in with the lid closed, the app sent the
+  request at once, and a lid open and close 6 s later still caused a `Clamshell Sleep`. The Mac then stayed in
+  DarkWake and kept entering `Maintenance Sleep` for hours, with `PreventUserIdleSystemSleep` held. The audit did not
+  count that failure.
+- Mitigation (unverified in real use): a `PreventSystemSleep` assertion is held together with the lid request.
+  Check it with T8 and T9 of the [manual test matrix](manual-test-matrix.md).
 
 ## Known limits
 
