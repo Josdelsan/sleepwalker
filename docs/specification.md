@@ -99,6 +99,7 @@ The supported alternative is to open the lid, connect the charger and close it.
 - Lid and power are observed through IOKit notifications. A slow periodic reconciliation (60 s) is only a fallback; there are no shell loops or fast polling.
 - The app runs without root and has no privileged helper. With the lid closed it uses the undocumented `kPMSetClamshellSleepState` selector of `IOPMrootDomain`, which a non-root process may call; with the lid open it uses a `PreventUserIdleSystemSleep` assertion. See [technical-notes.md](technical-notes.md).
 - The diagnostic CLI offers a root alternative based on `pmset disablesleep`, which is global and undocumented (see [usage.md](usage.md)).
+- Updates use Sparkle with an EdDSA-signed appcast attached to the latest GitHub release. The app checks daily and installs only on the user's request, because the relaunch removes the inhibitions for a moment.
 - Sleepwalker never changes `sleep`, `hibernatemode`, thermal settings or battery protections.
 - Removing the lid request with the lid closed makes macOS sleep on its own; no explicit sleep request is needed for this mechanism. The CLI's `pmset` mechanism has an optional `--sleepnow-on-closed-battery`.
 
@@ -132,4 +133,4 @@ The supported alternative is to open the lid, connect the charger and close it.
 
 ## 10. Out of scope
 
-App Store publication, notarization, remote control, per-app policies, schedules and automatic updates.
+App Store publication, notarization, remote control, per-app policies, schedules and unattended installation of updates.

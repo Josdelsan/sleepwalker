@@ -4,6 +4,7 @@ import SwiftUI
 /// Hero with the current power state and what happens now / on closing the lid; then the options.
 struct StatusFirstPanel: View {
     @ObservedObject var model: PanelModel
+    @ObservedObject var updater: UpdaterModel
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
@@ -31,6 +32,10 @@ struct StatusFirstPanel: View {
             }
             .animation(.smooth, value: model.lidClosed)
             .animation(.smooth, value: model.lidOpen)
+
+            if let version = updater.availableVersion {
+                UpdateButton(version: version, action: updater.checkForUpdates)
+            }
 
             FooterActions()
         }

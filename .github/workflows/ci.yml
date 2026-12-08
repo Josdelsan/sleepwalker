@@ -21,11 +21,25 @@ jobs:
 
       - run: ./scripts/package.sh
 
+      # The feed installed apps read to find updates. Pull requests do not get the key.
+      - name: Sign the appcast
+        if: github.event_name == 'push'
+        env:
+          SPARKLE_PRIVATE_KEY: ${{ secrets.SPARKLE_PRIVATE_KEY }}
+        run: |
+          if [ -z "$SPARKLE_PRIVATE_KEY" ]; then
+            echo "::error::The SPARKLE_PRIVATE_KEY secret is missing."
+            exit 1
+          fi
+          printf '%s' "$SPARKLE_PRIVATE_KEY" | ./scripts/appcast.sh "$GITHUB_REPOSITORY"
+
       # The release publishes this exact file, built from the commit that passed the tests.
       - uses: actions/upload-artifact@v7
         with:
           name: dmg
-          path: dist/Sleepwalker-*.dmg
+          path: |
+            dist/Sleepwalker-*.dmg
+            dist/appcast.xml
           if-no-files-found: error
 
   release:
@@ -63,5 +77,5 @@ jobs:
           previous=$(git describe --tags --abbrev=0 --match 'v*' 2> /dev/null || true)
           git log --no-merges --pretty='- %s (%h)' ${previous:+"$previous..HEAD"} > notes.md
 
-          gh release create "v$version" "$dmg" --target "$GITHUB_SHA" \
+          gh release create "v$version" "$dmg" dist/appcast.xml --target "$GITHUB_SHA" \
             --title "Sleepwalker $version" --notes-file notes.md

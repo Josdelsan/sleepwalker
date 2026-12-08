@@ -7,6 +7,9 @@ import PackageDescription
 let package = Package(
     name: "Sleepwalker",
     platforms: [.macOS("26.0")],
+    dependencies: [
+        .package(url: "https://github.com/sparkle-project/Sparkle", exact: "2.10.1"),
+    ],
     targets: [
         .target(name: "SleepwalkerCore"),
         .target(
@@ -20,7 +23,12 @@ let package = Package(
             linkerSettings: [.linkedFramework("IOKit")]
         ),
         .executableTarget(name: "clamshell-probe", linkerSettings: [.linkedFramework("IOKit")]),
-        .executableTarget(name: "SleepwalkerApp", dependencies: ["SleepwalkerCore", "SleepwalkerSystem"]),
+        .executableTarget(
+            name: "SleepwalkerApp",
+            dependencies: ["SleepwalkerCore", "SleepwalkerSystem", .product(name: "Sparkle", package: "Sparkle")],
+            // scripts/package.sh puts Sparkle.framework in Contents/Frameworks.
+            linkerSettings: [.unsafeFlags(["-Xlinker", "-rpath", "-Xlinker", "@executable_path/../Frameworks"])]
+        ),
         .testTarget(name: "SleepwalkerCoreTests", dependencies: ["SleepwalkerCore"]),
     ],
     swiftLanguageModes: [.v5]

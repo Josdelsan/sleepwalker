@@ -9,6 +9,7 @@ enum DiagnosticsWindow {
 @MainActor
 final class AppDelegate: NSObject, NSApplicationDelegate {
     let model = PanelModel()
+    let updater = UpdaterModel()
     private var signalSources: [DispatchSourceSignal] = []
 
     func applicationDidFinishLaunching(_ notification: Notification) {
@@ -31,7 +32,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
 struct MenuBarIcon: View {
     @ObservedObject var model: PanelModel
-    var body: some View { Image(systemName: model.presentation.menuBarSymbol) }
+    @ObservedObject var updater: UpdaterModel
+    var body: some View {
+        Image(nsImage: MenuBarImage.make(symbol: model.presentation.menuBarSymbol,
+                                         updateAvailable: updater.availableVersion != nil))
+    }
 }
 
 @main
@@ -40,14 +45,14 @@ struct SleepwalkerApp: App {
 
     var body: some Scene {
         MenuBarExtra {
-            StatusFirstPanel(model: delegate.model)
+            StatusFirstPanel(model: delegate.model, updater: delegate.updater)
         } label: {
-            MenuBarIcon(model: delegate.model)
+            MenuBarIcon(model: delegate.model, updater: delegate.updater)
         }
         .menuBarExtraStyle(.window)
 
         Window("Sleepwalker Diagnostics", id: DiagnosticsWindow.id) {
-            DiagnosticsView(model: delegate.model)
+            DiagnosticsView(model: delegate.model, updater: delegate.updater)
         }
         .windowResizability(.contentSize)
     }

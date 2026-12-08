@@ -49,6 +49,21 @@ struct WarningLabel: View {
     }
 }
 
+struct UpdateButton: View {
+    let version: String
+    let action: () -> Void
+
+    var body: some View {
+        Button(action: action) {
+            Label("Update to \(version)", systemImage: "arrow.down.circle.fill")
+                .frame(maxWidth: .infinity)
+        }
+        .buttonStyle(.glassProminent)
+        .controlSize(.large)
+        .help("Shows what is new and installs it. Sleepwalker restarts.")
+    }
+}
+
 struct FooterActions: View {
     @Environment(\.openWindow) private var openWindow
 

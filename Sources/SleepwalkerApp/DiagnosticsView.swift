@@ -4,6 +4,7 @@ import SwiftUI
 /// Read-only diagnostics required by spec §2: sensors, effective state, service, reason and last change.
 struct DiagnosticsView: View {
     @ObservedObject var model: PanelModel
+    @ObservedObject var updater: UpdaterModel
 
     var body: some View {
         Form {
@@ -37,6 +38,13 @@ struct DiagnosticsView: View {
                 LabeledContent("Marker") { Text(model.markerPath).textSelection(.enabled).font(.caption) }
                 if let error = model.lastError {
                     LabeledContent("Last error") { Text(error).foregroundStyle(.red).textSelection(.enabled) }
+                }
+            }
+            if updater.canUpdate {
+                Section("Updates") {
+                    LabeledContent("Version",
+                                   value: Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "?")
+                    Button("Check for Updates…", action: updater.checkForUpdates)
                 }
             }
         }
