@@ -46,16 +46,6 @@ struct StatusPresentation {
         onCloseText = awakeOnClose ? "Will stay awake" : "Will sleep"
     }
 
-    /// The compact header: what happens now, then the power source and what closing the lid does.
-    var headline: String {
-        if isError { return title }
-        return awakeNow ? "Staying awake" : "Sleeps as usual"
-    }
-    var detail: String {
-        if isError { return nowText }
-        return "\(title) · \(awakeOnClose ? "awake on close" : "sleeps on close")"
-    }
-
     /// Menu bar icon: sun when it will survive closing the lid, half-sun when only while open.
     var menuBarSymbol: String {
         if isError { return "exclamationmark.triangle.fill" }
@@ -73,10 +63,6 @@ extension StayAwake {
         case .always: "Always"
         }
     }
-}
-
-extension StayAwake {
-    var shortLabel: String { self == .onExternalPower ? "Charger" : label }
 }
 
 extension LidState {

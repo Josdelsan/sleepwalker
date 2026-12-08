@@ -2,20 +2,20 @@ import AppKit
 import SleepwalkerCore
 import SwiftUI
 
-struct LevelRow: View {
+struct LevelPicker: View {
     let title: String
+    let symbol: String
     @Binding var selection: StayAwake
 
     var body: some View {
-        GridRow {
-            Text(title).font(.callout)
+        VStack(alignment: .leading, spacing: 6) {
+            Label(title, systemImage: symbol).font(.callout)
             Picker(title, selection: $selection) {
-                ForEach(StayAwake.allCases, id: \.self) { Text($0.shortLabel).tag($0) }
+                ForEach(StayAwake.allCases, id: \.self) { Text($0.label).tag($0) }
             }
             .pickerStyle(.segmented)
             .labelsHidden()
             .frame(maxWidth: .infinity)
-            .help("No · On charger · Always")
         }
     }
 }

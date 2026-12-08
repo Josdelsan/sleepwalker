@@ -1,7 +1,7 @@
 import SleepwalkerCore
 import SwiftUI
 
-/// Compact panel: what happens now and on close, the two levels, and everything else behind a menu.
+/// What happens now and on closing the lid, then the two levels. Everything else is behind the More menu.
 struct StatusFirstPanel: View {
     @ObservedObject var model: PanelModel
     @ObservedObject var updater: UpdaterModel
@@ -12,15 +12,15 @@ struct StatusFirstPanel: View {
         VStack(alignment: .leading, spacing: 14) {
             header(p)
 
-            Grid(alignment: .leading, horizontalSpacing: 12, verticalSpacing: 10) {
-                LevelRow(title: "Lid closed", selection: $model.lidClosed)
-                LevelRow(title: "Lid open", selection: $model.lidOpen)
-            }
-
+            LevelPicker(title: "Awake with the lid closed", symbol: "laptopcomputer.slash",
+                        selection: $model.lidClosed)
             if model.lidClosed == .always {
-                WarningLabel(text: "Heats up and drains. Never bag it.", symbol: "thermometer.high")
-            } else if model.lidOpen == .always {
-                WarningLabel(text: "Uses more battery.", symbol: "battery.25percent")
+                WarningLabel(text: "Drains and gets hot. Never put it in a bag.", symbol: "thermometer.high")
+            }
+            LevelPicker(title: "Awake with the lid open", symbol: "laptopcomputer",
+                        selection: $model.lidOpen)
+            if model.lidOpen == .always && model.lidClosed != .always {
+                WarningLabel(text: "Uses more power on battery.", symbol: "battery.25percent")
             }
         }
         .padding(14)
@@ -30,26 +30,40 @@ struct StatusFirstPanel: View {
     }
 
     private func header(_ p: StatusPresentation) -> some View {
-        HStack(spacing: 10) {
+        HStack(spacing: 12) {
             Image(systemName: p.symbol)
-                .font(.system(size: 16))
+                .font(.system(size: 20))
                 .foregroundStyle(p.tint)
                 .contentTransition(.symbolEffect(.replace))
                 .symbolEffect(.breathe, isActive: p.awakeNow && !reduceMotion)
-                .frame(width: 36, height: 36)
+                .frame(width: 44, height: 44)
                 .glassEffect(.regular.tint(p.tint.opacity(0.2)), in: .circle)
-                .accessibilityLabel(p.title)
-                .help(p.title)
-            VStack(alignment: .leading, spacing: 1) {
-                Text(p.headline).font(.headline)
-                Text(p.detail).font(.caption).foregroundStyle(.secondary)
+            VStack(alignment: .leading, spacing: 3) {
+                Text(p.title).font(.headline)
+                    .contentTransition(.opacity)
+                statusLine("Now", p.nowText, awake: p.awakeNow)
+                statusLine("On close", p.onCloseText, awake: p.awakeOnClose)
             }
-            .contentTransition(.opacity)
-            .accessibilityElement(children: .combine)
-            Spacer(minLength: 8)
+            Spacer(minLength: 4)
             MoreMenu(model: model, updater: updater)
+                .frame(maxHeight: .infinity, alignment: .top)
         }
-        .animation(.smooth, value: p.headline)
-        .animation(.smooth, value: p.detail)
+        .fixedSize(horizontal: false, vertical: true)
+        .animation(.smooth, value: p.title)
+        .animation(.smooth, value: p.awakeNow)
+        .animation(.smooth, value: p.awakeOnClose)
+    }
+
+    private func statusLine(_ label: String, _ text: String, awake: Bool) -> some View {
+        HStack(spacing: 5) {
+            Image(systemName: awake ? "sun.max.fill" : "moon.fill")
+                .foregroundStyle(awake ? Color.orange : Color.secondary)
+                .contentTransition(.symbolEffect(.replace))
+                .frame(width: 14)
+            Text("\(label):").foregroundStyle(.secondary)
+            Text(text)
+        }
+        .font(.callout)
+        .accessibilityElement(children: .combine)
     }
 }

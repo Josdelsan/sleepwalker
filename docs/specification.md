@@ -14,9 +14,9 @@ A native macOS app in Swift/SwiftUI, reachable from the menu bar, with a Liquid 
 
 The panel is compact. Top to bottom:
 
-1. **Status**: an icon for the power source (charger / battery / unknown), a headline saying whether the Mac stays awake now, and one line with the power source and what closing the lid does. The lid is assumed open while the panel is visible. If the controller fails or a sensor is unknown, the error is shown instead.
-2. **Lid closed**: No / Charger (on charger) / Always.
-3. **Lid open**: No / Charger / Always. Never lower than the lid-closed level: raising one or lowering the other adjusts the other automatically.
+1. **Status**: current power source (charger / battery / unknown) with an animated icon. The lid is assumed open while the panel is visible. Two lines say whether the Mac will sleep "Now" and "On close" of the lid. If the controller fails or a sensor is unknown, the error is shown instead.
+2. **Awake with the lid closed**: No / On charger / Always.
+3. **Awake with the lid open**: No / On charger / Always. Never lower than the lid-closed level: raising one or lowering the other adjusts the other automatically.
 
 A "More" menu next to the status holds the rarely used actions: **Open at Login** (registers/unregisters the app's automatic launch, without changing the levels or granting administrative rights), diagnostics, check for updates and quit. A pending update adds a dot to the menu button and becomes its first entry.
 
