@@ -1,7 +1,7 @@
 import SleepwalkerCore
 import SwiftUI
 
-/// Hero with the current power state and what happens now / on closing the lid; then the options.
+/// Compact panel: what happens now and on close, the two levels, and everything else behind a menu.
 struct StatusFirstPanel: View {
     @ObservedObject var model: PanelModel
     @ObservedObject var updater: UpdaterModel
@@ -9,71 +9,47 @@ struct StatusFirstPanel: View {
 
     var body: some View {
         let p = model.presentation
-        VStack(alignment: .leading, spacing: 16) {
-            hero(p)
+        VStack(alignment: .leading, spacing: 14) {
+            header(p)
 
-            VStack(alignment: .leading, spacing: 14) {
-                LevelPicker(title: "Awake with the lid closed", symbol: "laptopcomputer.slash",
-                            selection: $model.lidClosed)
-                if model.lidClosed == .always {
-                    WarningLabel(text: "On battery with the lid closed it will not sleep: it drains the battery and gets hot. Do not put it in a bag.",
-                                 symbol: "thermometer.high")
-                }
-                LevelPicker(title: "Awake with the lid open", symbol: "laptopcomputer",
-                            selection: $model.lidOpen)
-                if model.lidOpen == .always && model.lidClosed != .always {
-                    WarningLabel(text: "Uses more power on battery.", symbol: "battery.25percent")
-                }
-                ToggleRow(title: "Open at login",
-                          subtitle: model.canLaunchAtLogin ? "Restores these options when you log in."
-                                                           : "Only from Sleepwalker.app.",
-                          isOn: $model.launchAtLogin)
-                    .disabled(!model.canLaunchAtLogin)
-            }
-            .animation(.smooth, value: model.lidClosed)
-            .animation(.smooth, value: model.lidOpen)
-
-            if let version = updater.availableVersion {
-                UpdateButton(version: version, action: updater.checkForUpdates)
+            Grid(alignment: .leading, horizontalSpacing: 12, verticalSpacing: 10) {
+                LevelRow(title: "Lid closed", selection: $model.lidClosed)
+                LevelRow(title: "Lid open", selection: $model.lidOpen)
             }
 
-            FooterActions()
+            if model.lidClosed == .always {
+                WarningLabel(text: "Heats up and drains. Never bag it.", symbol: "thermometer.high")
+            } else if model.lidOpen == .always {
+                WarningLabel(text: "Uses more battery.", symbol: "battery.25percent")
+            }
         }
-        .padding(16)
-        .frame(width: 340)
+        .padding(14)
+        .frame(width: 320)
+        .animation(.smooth, value: model.lidClosed)
+        .animation(.smooth, value: model.lidOpen)
     }
 
-    private func hero(_ p: StatusPresentation) -> some View {
-        HStack(spacing: 14) {
+    private func header(_ p: StatusPresentation) -> some View {
+        HStack(spacing: 10) {
             Image(systemName: p.symbol)
-                .font(.system(size: 26))
+                .font(.system(size: 16))
                 .foregroundStyle(p.tint)
                 .contentTransition(.symbolEffect(.replace))
                 .symbolEffect(.breathe, isActive: p.awakeNow && !reduceMotion)
-                .frame(width: 56, height: 56)
+                .frame(width: 36, height: 36)
                 .glassEffect(.regular.tint(p.tint.opacity(0.2)), in: .circle)
-            VStack(alignment: .leading, spacing: 6) {
-                Text(p.title).font(.title3.weight(.semibold))
-                    .contentTransition(.opacity)
-                statusLine("Now", p.nowText, awake: p.awakeNow, symbol: "laptopcomputer")
-                statusLine("On close", p.onCloseText, awake: p.awakeOnClose, symbol: "laptopcomputer.slash")
+                .accessibilityLabel(p.title)
+                .help(p.title)
+            VStack(alignment: .leading, spacing: 1) {
+                Text(p.headline).font(.headline)
+                Text(p.detail).font(.caption).foregroundStyle(.secondary)
             }
+            .contentTransition(.opacity)
+            .accessibilityElement(children: .combine)
+            Spacer(minLength: 8)
+            MoreMenu(model: model, updater: updater)
         }
-        .animation(.smooth, value: p.title)
-        .animation(.smooth, value: p.awakeNow)
-        .animation(.smooth, value: p.awakeOnClose)
-    }
-
-    private func statusLine(_ label: String, _ text: String, awake: Bool, symbol: String) -> some View {
-        HStack(spacing: 6) {
-            Image(systemName: awake ? "sun.max.fill" : "moon.fill")
-                .foregroundStyle(awake ? Color.yellow : Color.secondary)
-                .contentTransition(.symbolEffect(.replace))
-                .frame(width: 16)
-            Text("\(label):").foregroundStyle(.secondary)
-            Text(text)
-        }
-        .font(.callout)
-        .accessibilityElement(children: .combine)
+        .animation(.smooth, value: p.headline)
+        .animation(.smooth, value: p.detail)
     }
 }

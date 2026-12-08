@@ -11,8 +11,9 @@ Once installed in `~/Applications`, find it with Cmd-Space ("Sleepwalker"); it a
   `Clamshell Sleep` that should have been prevented is counted as a failure in Diagnostics.
 - JSONL log: `~/Library/Logs/Sleepwalker/events.jsonl` (start, changes, wakes, failures, re-send every 30 min).
 - Levels are stored in UserDefaults (`local.sleepwalker`); "Open at login" uses `SMAppService.mainApp`.
-- Updates: checked once a day; the menu bar icon gets a dot, the panel shows "Update to X" and nothing installs until you press it. Diagnostics
-  has "Check for Updates…". The app restarts, so keep the lid open or expect the Mac to be able to sleep.
+- Updates: checked once a day; the menu bar icon and the panel's "More" button get a dot, and nothing installs until
+  you choose "Update to X" in that menu. "Check for Updates…" is there and in Diagnostics. The app restarts, so keep
+  the lid open or expect the Mac to be able to sleep.
 - Uninstall: turn off "Open at login", Quit, and delete `~/Applications/Sleepwalker.app`.
 
 ## CLI

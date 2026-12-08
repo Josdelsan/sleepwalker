@@ -51,7 +51,7 @@ The panel says what the Mac will do now and when you close the lid.
 - **Honest status.** The panel says what happens now and what will happen when you close the lid.
 - **Diagnostics.** Sensor readings, applied policy and a count of lid closes that were not prevented.
 - **Open at login**, and a diagnostic command line tool.
-- **Updates from the panel.** It checks GitHub once a day and installs a new version only when you ask.
+- **Updates from the menu.** It checks GitHub once a day and installs a new version only when you ask.
 - **One dependency.** Plain Swift, SwiftUI and IOKit, plus [Sparkle](https://sparkle-project.org) for updates.
 
 | Level | On charger | On battery |
@@ -72,8 +72,8 @@ Sleepwalker needs a Mac with Apple Silicon and macOS 26 or later.
 3. Open Sleepwalker. macOS blocks it the first time, because the app is not notarized by Apple.
 4. Go to **System Settings > Privacy & Security** and click **Open Anyway**.
 
-Sleepwalker appears in the menu bar. When a new version is out, the menu bar icon gets a dot and the panel shows an
-**Update** button; no window opens on its own. Version 0.1.0
+Sleepwalker appears in the menu bar. When a new version is out, the menu bar icon gets a dot and the panel's **⋯** menu
+offers the update; no window opens on its own. Version 0.1.0
 has no updater, so replace it by hand once.
 
 To uninstall it, turn off "Open at login", quit and delete the app.

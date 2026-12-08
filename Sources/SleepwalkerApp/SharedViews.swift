@@ -2,37 +2,20 @@ import AppKit
 import SleepwalkerCore
 import SwiftUI
 
-struct ToggleRow: View {
+struct LevelRow: View {
     let title: String
-    let subtitle: String
-    @Binding var isOn: Bool
-
-    var body: some View {
-        HStack(alignment: .firstTextBaseline, spacing: 12) {
-            VStack(alignment: .leading, spacing: 2) {
-                Text(title)
-                Text(subtitle).font(.caption).foregroundStyle(.secondary)
-                    .fixedSize(horizontal: false, vertical: true)
-            }
-            Spacer(minLength: 8)
-            Toggle(title, isOn: $isOn).toggleStyle(.switch).labelsHidden()
-        }
-    }
-}
-
-struct LevelPicker: View {
-    let title: String
-    let symbol: String
     @Binding var selection: StayAwake
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 6) {
-            Label(title, systemImage: symbol)
+        GridRow {
+            Text(title).font(.callout)
             Picker(title, selection: $selection) {
-                ForEach(StayAwake.allCases, id: \.self) { Text($0.label).tag($0) }
+                ForEach(StayAwake.allCases, id: \.self) { Text($0.shortLabel).tag($0) }
             }
             .pickerStyle(.segmented)
             .labelsHidden()
+            .frame(maxWidth: .infinity)
+            .help("No · On charger · Always")
         }
     }
 }
@@ -49,34 +32,41 @@ struct WarningLabel: View {
     }
 }
 
-struct UpdateButton: View {
-    let version: String
-    let action: () -> Void
-
-    var body: some View {
-        Button(action: action) {
-            Label("Update to \(version)", systemImage: "arrow.down.circle.fill")
-                .frame(maxWidth: .infinity)
-        }
-        .buttonStyle(.glassProminent)
-        .controlSize(.large)
-        .help("Shows what is new and installs it. Sleepwalker restarts.")
-    }
-}
-
-struct FooterActions: View {
+/// Everything used rarely. A pending update adds a dot and becomes the first entry.
+struct MoreMenu: View {
+    @ObservedObject var model: PanelModel
+    @ObservedObject var updater: UpdaterModel
     @Environment(\.openWindow) private var openWindow
 
     var body: some View {
-        HStack {
-            Button("Diagnostics") {
+        Menu {
+            if let version = updater.availableVersion {
+                Button("Update to \(version)…", action: updater.checkForUpdates)
+                Divider()
+            }
+            Toggle("Open at Login", isOn: $model.launchAtLogin)
+                .disabled(!model.canLaunchAtLogin)
+            Divider()
+            Button("Diagnostics…") {
                 openWindow(id: DiagnosticsWindow.id)
                 NSApplication.shared.activate()
             }
-            Spacer()
-            Button("Quit") { NSApplication.shared.terminate(nil) }
-                .help("Removes the inhibitions and hands sleep control back to macOS")
+            if updater.canUpdate {
+                Button("Check for Updates…", action: updater.checkForUpdates)
+            }
+            Divider()
+            Button("Quit Sleepwalker") { NSApplication.shared.terminate(nil) }
+        } label: {
+            Image(systemName: "ellipsis").frame(width: 14, height: 14)
         }
+        .menuStyle(.button)
+        .menuIndicator(.hidden)
         .buttonStyle(.glass)
+        .buttonBorderShape(.circle)
+        .fixedSize()
+        .overlay(alignment: .topTrailing) {
+            if updater.availableVersion != nil { Circle().fill(.tint).frame(width: 7, height: 7) }
+        }
+        .accessibilityLabel(updater.availableVersion == nil ? "More" : "More, update available")
     }
 }
